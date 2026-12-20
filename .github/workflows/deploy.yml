@@ -1,0 +1,29 @@
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip site
+        run: |
+          mkdir -p extracted output
+          unzip -o kutush_babu_birthday_site.zip -d extracted
+          SITE_DIR=$(dirname "$(find extracted -name index.html -type f | head -n 1)")
+          cp -r "$SITE_DIR"/. output/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./output
+      - id: deployment
+        uses: actions/deploy-pages@v4
